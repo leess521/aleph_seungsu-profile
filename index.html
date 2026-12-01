@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>기록과 태도 — 이승수 (Winter & Christmas Edition)</title>
+  <style>
+    :root {
+      --bg-deep: #0b1712;
+      --bg-card: #12241c;
+      --ivory: #f5f0e6;
+      --ivory-muted: #c8c2b6;
+      --crimson: #b83232;
+      --pine-btn: #1f6f4a;
+      --pine-btn-hover: #27865a;
+      --line: rgba(245, 240, 230, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #13291f 0%, var(--bg-deep) 65%);
+      color: var(--ivory);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+      position: relative;
+      z-index: 5;
+    }
+
+    header {
+      border-bottom: 1px solid var(--line);
+      background: rgba(11, 23, 18, 0.9);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .nav-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      font-size: 0.88rem;
+      color: var(--ivory);
+    }
+
+    nav {
+      display: flex;
+      gap: 16px;
+      font-size: 0.84rem;
+      color: var(--ivory-muted);
+    }
+
+    nav a:hover {
+      color: var(--ivory);
+    }
+
+    .hero {
+      padding: 18px 0 14px;
+    }
+
+    .hero-panel {
+      width: 100%;
+      background: linear-gradient(145deg, var(--bg-card) 0%, #0e1c16 100%);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px 26px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
+    }
+
+    .hero-copy {
+      max-width: 920px;
+    }
+
+    .edition-tag {
+      display: inline-block;
+      background: var(--crimson);
+      color: var(--ivory);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 3px 8px;
+      border-radius: 5px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: clamp(1.15rem, 1.85vw, 1.55rem);
+      line-height: 1.35;
+      margin-bottom: 6px;
+      word-break: keep-all;
+    }
+
+    .hero-sub {
+      color: var(--ivory-muted);
+      font-size: 0.86rem;
+      word-break: keep-all;
+    }
+
+    section {
+      padding: 16px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    h2 {
+      font-size: 1.08rem;
+      margin-bottom: 10px;
+      color: var(--ivory);
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card h3 {
+      font-size: 0.96rem;
+      margin-bottom: 5px;
+      color: var(--ivory);
+    }
+
+    .card p {
+      color: var(--ivory-muted);
+      font-size: 0.84rem;
+      line-height: 1.48;
+      word-break: keep-all;
+    }
+
+    .evidence-btn {
+      align-self: flex-start;
+      background: var(--pine-btn);
+      color: var(--ivory);
+      border: 1px solid rgba(245, 240, 230, 0.16);
+      border-radius: 7px;
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .evidence-btn:hover {
+      background: var(--pine-btn-hover);
+    }
+
+    .evidence-detail {
+      display: none;
+      margin-top: 8px;
+      padding: 9px 11px;
+      border-radius: 7px;
+      background: rgba(11, 23, 18, 0.82);
+      border: 1px solid var(--line);
+      color: var(--ivory);
+      font-size: 0.8rem;
+      line-height: 1.45;
+      word-break: keep-all;
+    }
+
+    .evidence-detail.open {
+      display: block;
+    }
+
+    .policy-list {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 24px;
+      color: var(--ivory-muted);
+      font-size: 0.84rem;
+    }
+
+    .policy-list li::before {
+      content: "• ";
+      color: var(--crimson);
+      font-weight: 700;
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 12px 0 20px;
+      color: var(--ivory-muted);
+      font-size: 0.8rem;
+    }
+
+    @media (max-width: 900px) {
+      .cards {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 780px) {
+      .hero-panel {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow-canvas"></canvas>
+
+  <header>
+    <div class="container nav-inner">
+      <a href="#top" class="brand">SEUNG SU · RECORD</a>
+      <nav>
+        <a href="#activities">주요 활동</a>
+        <a href="#policy">공개 기준</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <section class="hero" style="border-top: none;">
+      <div class="hero-panel">
+        <div class="hero-copy">
+          <span class="edition-tag">CHRISTMAS & WINTER EDITION</span>
+          <h1>사랑하는 사람들과 앞으로 함께할 동료들에게, 제가 어떤 태도로 살아왔고 지금 이 일에 얼마나 진심인지를 기록한 페이지입니다.</h1>
+          <p class="hero-sub">
+            클래식 기악과 11년 주방 현장 경험, 그리고 정보보안 학습과 매일의 훈련으로 이어온 기록을 담았습니다.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="activities">
+      <h2>주요 활동</h2>
+      <div class="cards">
+        <article class="card">
+          <div>
+            <h3>클래식 기악과 11년 주방 현장 경력</h3>
+            <p>
+              중학교 때 시작한 클래식 기악의 호흡과 약 11년간의 주방 현장 경험을 통해 현장에서 맡은 책임을 끝까지 감당하는 기본기를 쌓았습니다.
+            </p>
+          </div>
+          <div>
+            <button type="button" class="evidence-btn" data-target="ev-kitchen">근거 확인</button>
+            <div id="ev-kitchen" class="evidence-detail">
+              클래식 기악 연주 수련 이력과 약 11년간의 주방 현장 근무·책임 역할 경험 및 조리·기록 축적.
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div>
+            <h3>정보보안 전환과 학습 기록</h3>
+            <p>
+              리눅스, 네트워크, 보안 기초를 차근차근 익히며 실습 환경 구성과 일일 학습 기록, 복습을 꾸준히 이어가고 있습니다.
+            </p>
+          </div>
+          <div>
+            <button type="button" class="evidence-btn" data-target="ev-security">근거 확인</button>
+            <div id="ev-security" class="evidence-detail">
+              가상 머신 기반 리눅스 실습 환경 운영 및 일일 학습 개념 정리·복습 노트 누적 기록.
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div>
+            <h3>주짓수 수련 및 글쓰기 태도</h3>
+            <p>
+              주짓수 수련과 글쓰기로 체력과 마음의 균형을 잡으며, 과장 없이 사실을 남기는 태도를 유지합니다.
+            </p>
+          </div>
+          <div>
+            <button type="button" class="evidence-btn" data-target="ev-routine">근거 확인</button>
+            <div id="ev-routine" class="evidence-detail">
+              꾸준한 주짓수 수련 루틴과 일상·생각을 정리한 개인 기록 및 산문 축적.
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="policy">
+      <h2>공개 기준</h2>
+      <ul class="policy-list">
+        <li>공개: 커리어 배경, 학습 목표와 기록, 취미 및 수련</li>
+        <li>비공개: 연락처, 상세 거주지 등 개인정보</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      기록과 태도 — 이승수
+    </div>
+  </footer>
+
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      document.querySelectorAll(".evidence-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-target");
+          const box = document.getElementById(targetId);
+          if (box) {
+            box.classList.toggle("open");
+          }
+        });
+      });
+
+      const canvas = document.getElementById("snow-canvas");
+      if (!canvas || !canvas.getContext) return;
+      const ctx = canvas.getContext("2d");
+
+      let width = (canvas.width = window.innerWidth);
+      let height = (canvas.height = window.innerHeight);
+
+      const flakes = Array.from({ length: 85 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 2.5 + 1.1,
+        speedY: Math.random() * 1.2 + 0.55,
+        drift: Math.random() * 0.7 - 0.35,
+        alpha: Math.random() * 0.6 + 0.3
+      }));
+
+      let pileCols = Math.max(40, Math.floor(width / 12));
+      let pile = new Array(pileCols).fill(0);
+      let sleighX = -180;
+
+      function resizeCanvas() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        pileCols = Math.max(40, Math.floor(width / 12));
+        const nextPile = new Array(pileCols).fill(0);
+        for (let i = 0; i < pileCols; i++) {
+          nextPile[i] = pile[Math.floor((i * pile.length) / pileCols)] || 0;
+        }
+        pile = nextPile;
+      }
+
+      window.addEventListener("resize", resizeCanvas);
+
+      function getSnowYAt(x) {
+        const colIdx = Math.min(
+          pile.length - 1,
+          Math.max(0, Math.floor((x / width) * pile.length))
+        );
+        return height - pile[colIdx];
+      }
+
+      function drawSnowTree(centerX, baseY, scale = 1) {
+        ctx.save();
+        ctx.translate(centerX, baseY);
+        ctx.scale(scale, scale);
+
+        // 기둥
+        ctx.fillStyle = "#5c3a21";
+        ctx.fillRect(-5, -14, 10, 14);
+
+        // 3단 트리 몸통 및 눈 덮인 윗면
+        const tiers = [
+          { yTop: -62, yBot: -36, halfW: 26 },
+          { yTop: -46, yBot: -22, halfW: 34 },
+          { yTop: -30, yBot: -10, halfW: 42 }
+        ];
+
+        for (const t of tiers) {
+          ctx.beginPath();
+          ctx.moveTo(0, t.yTop);
+          ctx.lineTo(t.halfW, t.yBot);
+          ctx.lineTo(-t.halfW, t.yBot);
+          ctx.closePath();
+          ctx.fillStyle = "#17593c";
+          ctx.fill();
+
+          // 눈 쌓인 표현
+          ctx.beginPath();
+          ctx.moveTo(0, t.yTop);
+          ctx.lineTo(t.halfW * 0.68, t.yTop + (t.yBot - t.yTop) * 0.56);
+          ctx.lineTo(t.halfW * 0.35, t.yTop + (t.yBot - t.yTop) * 0.45);
+          ctx.lineTo(0, t.yTop + (t.yBot - t.yTop) * 0.62);
+          ctx.lineTo(-t.halfW * 0.38, t.yTop + (t.yBot - t.yTop) * 0.46);
+          ctx.lineTo(-t.halfW * 0.68, t.yTop + (t.yBot - t.yTop) * 0.56);
+          ctx.closePath();
+          ctx.fillStyle = "#f5f0e6";
+          ctx.fill();
+        }
+
+        // 꼭대기 별
+        ctx.beginPath();
+        ctx.arc(0, -65, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#e6b84c";
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawSantaAndRudolph(x, groundY) {
+        const bob = Math.sin(x * 0.03) * 2.2;
+        const baseY = groundY - bob;
+
+        ctx.save();
+
+        // 루돌프 (오른쪽 앞쪽에서 썰매 끄는 위치)
+        const rX = x + 68;
+        const rY = baseY - 12;
+
+        // 썰매 연결 줄
+        ctx.beginPath();
+        ctx.moveTo(x + 26, baseY - 10);
+        ctx.lineTo(rX - 10, rY - 8);
+        ctx.strokeStyle = "rgba(245, 240, 230, 0.65)";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        // 루돌프 다리
+        ctx.strokeStyle = "#7c4a27";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(rX - 6, rY);
+        ctx.lineTo(rX - 8, rY + 11);
+        ctx.moveTo(rX + 6, rY);
+        ctx.lineTo(rX + 8, rY + 11);
+        ctx.stroke();
+
+        // 루돌프 몸통
+        ctx.fillStyle = "#8d552c";
+        ctx.beginPath();
+        ctx.ellipse(rX, rY - 4, 12, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 루돌프 머리
+        ctx.beginPath();
+        ctx.arc(rX + 12, rY - 11, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 뿔
+        ctx.strokeStyle = "#d9c5a0";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(rX + 11, rY - 16);
+        ctx.lineTo(rX + 9, rY - 23);
+        ctx.moveTo(rX + 14, rY - 16);
+        ctx.lineTo(rX + 17, rY - 22);
+        ctx.stroke();
+
+        // 빨간 코
+        ctx.beginPath();
+        ctx.arc(rX + 18, rY - 10, 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#e03e3e";
+        ctx.fill();
+
+        // 썰매 날 & 몸체
+        ctx.strokeStyle = "#d4a84f";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(x - 24, baseY + 2);
+        ctx.lineTo(x + 24, baseY + 2);
+        ctx.quadraticCurveTo(x + 31, baseY + 2, x + 33, baseY - 5);
+        ctx.stroke();
+
+        ctx.fillStyle = "#b83232";
+        ctx.beginPath();
+        ctx.moveTo(x - 20, baseY - 2);
+        ctx.lineTo(x + 22, baseY - 2);
+        ctx.lineTo(x + 17, baseY - 13);
+        ctx.lineTo(x - 24, baseY - 13);
+        ctx.closePath();
+        ctx.fill();
+
+        // 산타 몸통 & 모자
+        ctx.fillStyle = "#c93838";
+        ctx.beginPath();
+        ctx.arc(x - 4, baseY - 18, 8.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(x - 11, baseY - 22);
+        ctx.lineTo(x - 2, baseY - 33);
+        ctx.lineTo(x + 6, baseY - 22);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(x + 7, baseY - 23, 2.6, 0, Math.PI * 2);
+        ctx.fillStyle = "#f5f0e6";
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawSnow() {
+        ctx.clearRect(0, 0, width, height);
+
+        for (const f of flakes) {
+          f.y += f.speedY;
+          f.x += f.drift;
+
+          if (f.x < 0) f.x = width;
+          if (f.x > width) f.x = 0;
+
+          const colIdx = Math.min(
+            pile.length - 1,
+            Math.max(0, Math.floor((f.x / width) * pile.length))
+          );
+          const groundY = height - pile[colIdx];
+
+          if (f.y >= groundY) {
+            pile[colIdx] = Math.min(26, pile[colIdx] + f.r * 0.25);
+            if (colIdx > 0) pile[colIdx - 1] = Math.min(26, pile[colIdx - 1] + f.r * 0.1);
+            if (colIdx < pile.length - 1) pile[colIdx + 1] = Math.min(26, pile[colIdx + 1] + f.r * 0.1);
+
+            f.y = -6;
+            f.x = Math.random() * width;
+          }
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(245, 240, 230, ${f.alpha})`;
+          ctx.fill();
+        }
+
+        // 쌓인 눈
+        const colW = width / pile.length;
+        ctx.fillStyle = "rgba(245, 240, 230, 0.85)";
+        for (let i = 0; i < pile.length; i++) {
+          if (pile[i] > 0.4) {
+            ctx.fillRect(i * colW, height - pile[i], colW + 0.8, pile[i]);
+          }
+        }
+
+        // 눈 쌓인 크리스마스트리들
+        const tree1X = Math.max(70, width * 0.12);
+        const tree2X = Math.max(130, width * 0.18);
+        const tree3X = Math.min(width - 80, width * 0.88);
+        drawSnowTree(tree1X, getSnowYAt(tree1X), 1.0);
+        drawSnowTree(tree2X, getSnowYAt(tree2X), 0.72);
+        drawSnowTree(tree3X, getSnowYAt(tree3X), 0.9);
+
+        // 쌓이는 눈 위로 지나가는 산타와 루돌프 썰매
+        sleighX += 1.05;
+        if (sleighX > width + 140) {
+          sleighX = -160;
+        }
+        drawSantaAndRudolph(sleighX, getSnowYAt(sleighX + 20));
+
+        requestAnimationFrame(drawSnow);
+      }
+
+      drawSnow();
+    });
+  </script>
+</body>
+</html>
